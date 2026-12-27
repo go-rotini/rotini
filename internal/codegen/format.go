@@ -549,7 +549,13 @@ func (p *yamlPrinter) item(it *cfgedit.YAMLItem, col int, sch *fmtSchema, trail 
 		return nil, err
 	}
 	// The entry's first line joins the dash: "- name: x".
-	body[0].text = spaces(col) + "- " + strings.TrimPrefix(body[0].text, spaces(col+fmtIndent))
+	first := strings.TrimPrefix(body[0].text, spaces(col+fmtIndent))
+	body[0].text = spaces(col) + "- " + first
+	// A comment beside the dash is followed directly by the entry: read again, a blank line
+	// between them would be one that opens the entry, and be dropped.
+	for strings.HasPrefix(first, "#") && len(body) > 1 && !body[1].verbatim && body[1].text == "" {
+		body = slices.Delete(body, 1, 2)
+	}
 	return body, nil
 }
 

@@ -1890,6 +1890,11 @@ func TestInputReader_severalVariableNames(t *testing.T) {
 		return in, err
 	}
 	t.Run("a later name when the first is unset", func(t *testing.T) {
+		// Whoever runs the tests may have these set; Setenv puts them back afterwards.
+		for _, name := range []string{"GH_TOKEN", "APP_REGION"} {
+			t.Setenv(name, "")
+			os.Unsetenv(name)
+		}
 		t.Setenv("GITHUB_TOKEN", "from-github")
 		t.Setenv("AWS_REGION", "eu")
 		in, err := bind(t)

@@ -1,0 +1,17 @@
+-- in --
+version: 1.0.0
+command:
+  name: tool
+  flags:
+    - summary: s
+      # about the name
+
+      name: a
+-- out --
+version: 1.0.0
+command:
+  name: tool
+  flags:
+    - # about the name
+      name: a
+      summary: s
