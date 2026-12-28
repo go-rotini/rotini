@@ -50,7 +50,10 @@ jobs:
                 test "$(GOTOOLCHAIN=local go env GOVERSION)" = "$(awk '/^toolchain /{print $2}' go.mod)"
                 ;;
               macOS)
-                brew install fish powershell/tap/powershell || brew install fish
+                # Homebrew has no fish for Intel Macs. The fish cases skip there; Linux runs them.
+                if [ "$(uname -m)" = arm64 ]; then
+                  brew install fish powershell/tap/powershell || brew install fish
+                fi
                 ;;
             esac
             make test-e2e
