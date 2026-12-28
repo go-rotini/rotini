@@ -29,8 +29,15 @@ jobs:
             GOOS=openbsd GOARCH=amd64 go build ./...
         - name: generated
           run: make check-generated
-        - name: fuzz
-          run: make test-fuzz
+        # Every target gets its full minute; four machines share them.
+        - name: fuzz-1
+          run: make test-fuzz SHARD=1/4
+        - name: fuzz-2
+          run: make test-fuzz SHARD=2/4
+        - name: fuzz-3
+          run: make test-fuzz SHARD=3/4
+        - name: fuzz-4
+          run: make test-fuzz SHARD=4/4
         - name: conformance
           run: make test-conformance
           os: [ubuntu-latest, macos-latest, windows-latest]

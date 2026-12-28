@@ -143,12 +143,18 @@ bench-cli:
 # targets are listed from the test files, so a new one runs without editing this file; a package
 # whose tests don't build fails the run. When the fuzz time elapses, go test can report "context
 # deadline exceeded" without a failing input; that run counts as a pass.
+#
+# SHARD=2/4 runs the second of every four targets, so CI can split them over four machines.
 FUZZTIME ?= 60s
+SHARD ?= 1/1
 test-fuzz:
 	@log=$$(mktemp); trap 'rm -f "$$log"' EXIT; \
+	shard='$(SHARD)'; part=$${shard%/*}; parts=$${shard#*/}; n=0; \
 	for pkg in $$(go list ./...); do \
 		list=$$(go test -list '^Fuzz' "$$pkg") || { echo "$$list"; exit 1; }; \
 		for name in $$(echo "$$list" | grep '^Fuzz'); do \
+			n=$$((n + 1)); \
+			if [ $$((n % parts)) -ne $$((part % parts)) ]; then continue; fi; \
 			echo "→ $$pkg $$name"; \
 			go test -fuzz="^$$name$$" -fuzztime=$(FUZZTIME) -run=^$$ "$$pkg" >"$$log" 2>&1; status=$$?; \
 			cat "$$log"; \
