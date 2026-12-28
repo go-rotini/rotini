@@ -29,8 +29,15 @@ jobs:
             GOOS=openbsd GOARCH=amd64 go build ./...
         - name: generated
           run: make check-generated
-        - name: fuzz
-          run: make test-fuzz
+        # Every target gets its full minute; four machines share them.
+        - name: fuzz-1
+          run: make test-fuzz SHARD=1/4
+        - name: fuzz-2
+          run: make test-fuzz SHARD=2/4
+        - name: fuzz-3
+          run: make test-fuzz SHARD=3/4
+        - name: fuzz-4
+          run: make test-fuzz SHARD=4/4
         - name: conformance
           run: make test-conformance
           os: [ubuntu-latest, macos-latest, windows-latest]
@@ -50,7 +57,10 @@ jobs:
                 test "$(GOTOOLCHAIN=local go env GOVERSION)" = "$(awk '/^toolchain /{print $2}' go.mod)"
                 ;;
               macOS)
-                brew install fish powershell/tap/powershell || brew install fish
+                # Homebrew has no fish for Intel Macs. The fish cases skip there; Linux runs them.
+                if [ "$(uname -m)" = arm64 ]; then
+                  brew install fish powershell/tap/powershell || brew install fish
+                fi
                 ;;
             esac
             make test-e2e
